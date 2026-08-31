@@ -54,7 +54,8 @@ The SQLite file is created automatically on first start and is git-ignored.
 | `PATCH`  | `/todos/:id`     | Bearer | Update `{ title?, completed? }`        |
 | `DELETE` | `/todos/:id`     | Bearer | Delete a todo (`204`)                  |
 
-Passwords are hashed with `bcrypt`; protected routes require an `Authorization: Bearer <token>` header.
+Passwords are hashed with `bcrypt`; protected routes require an `Authorization: Bearer <token>` header,
+or an `X-Auth-Token: <token>` header when `Authorization` is unavailable (see `VITE_AUTH_HEADER` below).
 
 ### Tests
 
@@ -77,7 +78,8 @@ npm run dev              # http://localhost:5173
 
 | Variable       | Default                 | Purpose               |
 | -------------- | ----------------------- | --------------------- |
-| `VITE_API_URL` | `http://localhost:3001` | Base URL of the API   |
+| `VITE_API_URL` | `http://localhost:3001` | Base URL of the API. Set it to an empty string to call the API same-origin through the Vite proxy. |
+| `VITE_AUTH_HEADER` | `authorization` | Header carrying the JWT. Set to `x-auth-token` when the app is served behind a proxy that uses HTTP Basic auth — browsers do not attach the proxy credentials to requests that already set `Authorization`. |
 
 The page shows a combined login/register form; after authenticating, the JWT is stored in
 `localStorage` and sent as a Bearer token for adding, toggling, and deleting todos.

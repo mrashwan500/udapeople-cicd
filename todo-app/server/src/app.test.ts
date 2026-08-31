@@ -69,6 +69,11 @@ describe('todos', () => {
     expect(res.status).toBe(401);
   });
 
+  it('accepts the token via the X-Auth-Token header', async () => {
+    const res = await request(app).get('/todos').set('X-Auth-Token', token);
+    expect(res.status).toBe(200);
+  });
+
   it('creates, lists, toggles and deletes todos', async () => {
     const created = await request(app)
       .post('/todos')

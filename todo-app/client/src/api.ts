@@ -1,4 +1,8 @@
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
+// Set VITE_AUTH_HEADER=x-auth-token when serving the app behind a proxy that
+// uses HTTP Basic auth; browsers skip the proxy credentials on requests that
+// already carry an `Authorization` header.
+const AUTH_HEADER = import.meta.env.VITE_AUTH_HEADER ?? 'authorization';
 
 export interface Todo {
   id: number;
@@ -10,6 +14,12 @@ export interface Todo {
 export interface AuthResponse {
   token: string;
   user: { id: number; email: string };
+}
+
+function authHeader(token: string): Record<string, string> {
+  return AUTH_HEADER.toLowerCase() === 'authorization'
+    ? { Authorization: `Bearer ${token}` }
+    : { [AUTH_HEADER]: token };
 }
 
 async function request<T>(
@@ -24,7 +34,7 @@ async function request<T>(
     method: options.method ?? 'GET',
     headers: {
       'Content-Type': 'application/json',
-      ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
+      ...(options.token ? authHeader(options.token) : {}),
     },
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   });

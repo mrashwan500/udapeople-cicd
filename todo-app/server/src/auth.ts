@@ -12,15 +12,24 @@ export function signToken(userId: number): string {
   } as jwt.SignOptions);
 }
 
+// `X-Auth-Token` is accepted so the client can stay usable behind reverse
+// proxies that use HTTP Basic auth: browsers refuse to attach the proxy's
+// credentials to a request that already sets `Authorization`.
+function readToken(req: Request): string | null {
+  const [scheme, bearer] = (req.header('authorization') ?? '').split(' ');
+  if (scheme?.toLowerCase() === 'bearer' && bearer) return bearer;
+
+  return req.header('x-auth-token') || null;
+}
+
 export function requireAuth(
   req: AuthedRequest,
   res: Response,
   next: NextFunction
 ): void {
-  const header = req.header('authorization') ?? '';
-  const [scheme, token] = header.split(' ');
+  const token = readToken(req);
 
-  if (scheme?.toLowerCase() !== 'bearer' || !token) {
+  if (!token) {
     res.status(401).json({ error: 'Missing bearer token' });
     return;
   }
