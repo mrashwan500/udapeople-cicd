@@ -16,7 +16,11 @@ async function request<T>(
   path: string,
   options: { method?: string; body?: unknown; token?: string | null } = {}
 ): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
+  // Resolving against `location.origin` drops any credentials the page URL
+  // carries; fetch() rejects request URLs that include them.
+  const url = new URL(path, API_URL || window.location.origin).toString();
+
+  const res = await fetch(url, {
     method: options.method ?? 'GET',
     headers: {
       'Content-Type': 'application/json',
