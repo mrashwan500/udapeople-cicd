@@ -30,6 +30,7 @@ export default function App() {
   function signOut() {
     localStorage.removeItem(TOKEN_KEY);
     setToken(null);
+    setMode('login');
   }
 
   async function handleAuth(event: FormEvent) {
